@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jellypink Shop</title>
+
+  <!-- font awesome cdn link -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <!-- custom css file link -->
+  <link rel="stylesheet" href="hello.css">
+
+</head>
+<body>
+
+  <!-- header section starts -->
+  <header>
+    <input type="checkbox" name="" id="toggler">
+    <label for="toggler" class="fas fa-bars"></label>
+
+    <a href="#" class="logo">Shopp<span>.</span></a>
+
+    <nav class="navbar">
+      <a href="#home">home</a>
+      <a href="#about">about</a>
+      <a href="#products">product</a>
+      <a href="#contact">contact</a>
+    </nav> 
+
+    <div class="icons">
+      <a href="#" class="fas fa-heart"></a>
+      <a href="#" class="fas fa-shopping-cart"></a>
+      <a href="#" class="fas fa-user"></a>
+    </div>
+  </header>
+  <!-- header section ends -->
+
+  <!-- home section starts -->
+  <section class="home" id="home">
+    <div class="content">
+      <h3>New collection</h3>
+      <span>soft and lovely plushies</span>
+      <a href="#products" class="btn">shop now</a>
+    </div>
+  </section>
+  <!-- home section ends -->
+
+  <!-- icons section starts -->
+  <section class="icons-container">
+    <div class="icons">
+      <img src="https://www.freeiconspng.com/uploads/pink-shopping-cart-icon-26.gif" alt="">
+      <div class="info">
+        <h3>free delivery</h3>
+        <span>all orders</span>
+      </div>
+    </div>
+
+    <div class="icons">
+      <img src="https://tse4.mm.bing.net/th/id/OIP.fAY8p5Zo1gfNZ7QKxNC4LQHaHa?pid=ImgDet&w=203&h=203&c=7&o=7&rm=3" alt="">
+      <div class="info">
+        <h3>Payments</h3>
+        <span>By Credit card or Paypal</span>
+      </div>
+    </div>
+
+    <div class="icons">
+      <img src="https://tse2.mm.bing.net/th/id/OIP.cjf6DobKFcuYcQ3SWkYVYQHaHa?rs=1&pid=ImgDetMain&o=7&rm=3" alt="">
+      <div class="info">
+        <h3>7 days return</h3>
+        <span>Money back guarantee</span>
+      </div>
+    </div>
+  </section>
+  <!-- icons section ends -->
+
+  <!-- product section starts -->
+  <section class="products" id="products">
+    <h1 class="heading"> latest <span>products</span> </h1>
+
+    <div class="box-container" id="product-list">
+      <!-- สินค้าจาก FakeStoreAPI จะถูกโหลดมาที่นี่ -->
+    </div>
+  </section>
+  <!-- product section ends -->
+
+  <!-- footer section starts -->
+  <section class="footer">
+    <div class="box-container">
+      <div class="box">
+        <h3>quick link</h3>
+        <a href="#">home</a>
+        <a href="#">about</a>
+        <a href="#">products</a>
+        <a href="#">contact</a>
+      </div>
+
+      <div class="box">
+        <h3>Join Up</h3>
+        <a href="#">Modimal Club</a>
+        <a href="#">Careers</a>
+        <a href="#">Visit Us</a>
+      </div>
+      
+      <div class="box">
+        <h3>Help & Support</h3>
+        <a href="#">Orders & Shopping</a>
+        <a href="#">Returns</a>
+        <a href="#">FAQs</a>
+        <a href="#">Contact Us</a>
+      </div>
+    </div>
+  </section>
+  <!-- footer section ends -->
+
+  <!-- ✅ API Script (วางตรงนี้ก่อนปิด body) -->
+  <script>
+    async function loadProducts() {
+      try {
+        const res = await fetch("https://fakestoreapi.com/products");
+        const products = await res.json();
+
+        const container = document.getElementById("product-list");
+        container.innerHTML = products.map(item => `
+          <div class="box">
+            <span class="discount">-${Math.floor(Math.random() * 30)}%</span>
+            <div class="image">
+              <img src="${item.image}" alt="${item.title}">
+              <div class="icons">
+                <a href="#" class="fas fa-heart"></a>
+                <a href="#" class="cart-btn">add to cart</a>
+                <a href="#" class="fas fa-share"></a>
+              </div>
+            </div>
+            <div class="content">
+              <h3>${item.title}</h3>
+              <div class="price">$${item.price}</div>
+            </div>
+          </div>
+        `).join("");
+      } catch (error) {
+        console.error("เกิดข้อผิดพลาดในการโหลดสินค้า:", error);
+      }
+    }
+
+    loadProducts();
+  </script>
+
+</body>
+</html>
