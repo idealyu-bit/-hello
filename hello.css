@@ -364,3 +364,372 @@ header .fa-bars{
     text-decoration: line-through;
 }
 
+
+/* Wishlist Heart Button */
+
+.products .box .image .icons .wishlist-toggle {
+    width: 25%;
+    height: 5rem;
+    background: var(--pink);
+    color: white;
+    font-size: 2rem;
+    cursor: pointer;
+}
+
+.products .box .image .icons .wishlist-toggle.active {
+    background: #fff;
+    color: #e84393;
+}
+
+.products .box .image .icons .wishlist-toggle:hover {
+    background: #333;
+    color: white;
+}
+
+/* Wishlist Section */
+
+.wishlist {
+    background: #f4b1c7;
+    min-height: 40rem;
+}
+
+.wishlist .box-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(23rem, 1fr));
+    gap: 2rem;
+}
+
+.wishlist .box-container .box {
+    background: white;
+    border-radius: 1.5rem;
+    overflow: hidden;
+    box-shadow: 0 5px 20px rgba(0,0,0,.08);
+    text-align: center;
+    padding: 2rem;
+}
+
+.wishlist .box .image img {
+    width: 100%;
+    height: 20rem;
+    object-fit: contain;
+}
+
+.wishlist .box .content h3 {
+    font-size: 1.5rem;
+    color: #45343b;
+    margin: 1rem 0;
+}
+
+.wishlist .box .price {
+    font-size: 2rem;
+    color: var(--pink);
+    font-weight: bold;
+}
+
+.remove-wishlist {
+    margin-top: 1.5rem;
+    padding: 1rem 2rem;
+    background: #fff0f5;
+    color: #e84393;
+    border-radius: 2rem;
+    font-size: 1.4rem;
+    cursor: pointer;
+}
+
+.remove-wishlist:hover {
+    background: #e84393;
+    color: white;
+}
+
+.empty-wishlist {
+    font-size: 1.8rem;
+    color: #999;
+    text-align: center;
+    padding: 5rem;
+    grid-column: 1 / -1;
+}
+
+
+/* CART BADGE */
+
+header .icons a#cart-link {
+    position: relative;
+}
+
+.cart-count {
+    position: absolute;
+    top: -1rem;
+    right: -1rem;
+    width: 2rem;
+    height: 2rem;
+    background: #e84393;
+    color: white;
+    border-radius: 50%;
+    font-size: 1.1rem;
+    display: none;
+    align-items: center;
+    justify-content: center;
+}
+
+/* OVERLAY */
+
+.cart-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.4);
+    z-index: 1998;
+    opacity: 0;
+    visibility: hidden;
+    transition: .3s;
+}
+
+.cart-overlay.active {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* POPUP */
+
+.cart-popup {
+    position: fixed;
+    top: 0;
+    right: -500px;
+    width: 100%;
+    max-width: 450px;
+    height: 100vh;
+    height: 100dvh;
+    background: #fffafb;
+    z-index: 1999;
+    display: flex;
+    flex-direction: column;
+    box-shadow: -5px 0 25px rgba(0,0,0,.1);
+    transition: .4s ease;
+}
+
+.cart-popup.active {
+    right: 0;
+}
+
+body.cart-open {
+    overflow: hidden;
+}
+
+/* CART HEADER */
+
+.cart-header {
+    padding: 2.5rem 2rem;
+    background: white;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #f5dce5;
+}
+
+.cart-header h2 {
+    font-size: 2rem;
+    color: #45343b;
+}
+
+.close-cart {
+    background: #fff0f5;
+    color: #e84393;
+    font-size: 3rem;
+    width: 4rem;
+    height: 4rem;
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+/* CART ITEMS */
+
+.cart-items {
+    flex: 1;
+    overflow-y: auto;
+    padding: 2rem;
+}
+
+.cart-item {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    padding: 1.5rem 0;
+    border-bottom: 1px solid #f5dce5;
+}
+
+.cart-item img {
+    width: 8rem;
+    height: 9rem;
+    object-fit: contain;
+    background: white;
+    border-radius: 1rem;
+}
+
+.cart-item-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.cart-item-info h3 {
+    font-size: 1.3rem;
+    color: #45343b;
+    margin-bottom: .8rem;
+    line-height: 1.5;
+}
+
+.cart-item-price {
+    font-size: 1.5rem;
+    color: #e84393;
+    font-weight: bold;
+    margin-bottom: 1rem;
+}
+
+/* QUANTITY */
+
+.quantity-control {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+}
+
+.quantity-control button {
+    width: 2.8rem;
+    height: 2.8rem;
+    border-radius: 50%;
+    background: #fff0f5;
+    color: #e84393;
+    font-size: 1.8rem;
+    cursor: pointer;
+}
+
+.quantity-control span {
+    font-size: 1.5rem;
+    color: #333;
+}
+
+/* DELETE */
+
+.delete-cart {
+    background: none;
+    color: #aaa;
+    font-size: 1.7rem;
+    cursor: pointer;
+}
+
+.delete-cart:hover {
+    color: #e84393;
+}
+
+/* EMPTY CART */
+
+.empty-cart {
+    text-align: center;
+    padding: 8rem 2rem;
+    color: #999;
+}
+
+.empty-cart i {
+    font-size: 5rem;
+    color: #f1b5cb;
+    margin-bottom: 2rem;
+}
+
+.empty-cart p {
+    font-size: 1.8rem;
+    margin-bottom: 1rem;
+}
+
+.empty-cart span {
+    font-size: 1.3rem;
+}
+
+/* CART FOOTER */
+
+.cart-footer {
+    background: white;
+    padding: 2rem;
+    border-top: 1px solid #f5dce5;
+}
+
+.cart-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+}
+
+.cart-total span {
+    font-size: 1.7rem;
+    color: #45343b;
+}
+
+.cart-total strong {
+    font-size: 2.2rem;
+    color: #e84393;
+}
+
+.checkout-btn {
+    width: 100%;
+    padding: 1.5rem;
+    background: #e84393;
+    color: white;
+    border-radius: 3rem;
+    font-size: 1.6rem;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.checkout-btn:hover {
+    background: #45343b;
+}
+
+/* MOBILE */
+
+@media (max-width: 450px) {
+    .cart-popup {
+        max-width: 100%;
+    }
+}
+
+/* PRODUCT WISHLIST BUTTON */
+
+.products .box .image .icons .wishlist-toggle {
+    width: 25%;
+    height: 5rem;
+    background: var(--pink);
+    color: white;
+    font-size: 2rem;
+    cursor: pointer;
+}
+
+.products .box .image .icons .wishlist-toggle.active {
+    background: white;
+    color: #e84393;
+}
+
+.products .box .image .icons .wishlist-toggle:hover {
+    background: #333;
+    color: white;
+}
+
+/* NAVBAR HEART */
+
+header .icons #wishlist-link {
+    color: #333;
+}
+
+header .icons #wishlist-link:hover {
+    color: #e84393;
+}
+
+/* WISHLIST LAYOUT */
+
+.wishlist {
+    background: #fff5f8;
+    min-height: 40rem;
+}
+
+.wishlist .box-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(23rem, 1fr));
+    gap: 2rem;
+}

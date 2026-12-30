@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta http-equiv="X-UA-Compatible" content="IE=edge">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Jellypink Shop</title>
+  <title> SS Shop</title>
 
   <!-- font awesome cdn link -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
@@ -30,8 +30,14 @@
     </nav> 
 
     <div class="icons">
-      <a href="#" class="fas fa-heart"></a>
-      <a href="#" class="fas fa-shopping-cart"></a>
+      <a href="#wishlist" 
+      id="wichlist-link" 
+      class="fas fa-heart"></a>
+
+      <a href="javascript:void(0)" id="cart-link" class="fas fa-shopping-cart">
+    <span class="cart-count" id="cart-count">0</span>
+</a>
+</a>
       <a href="#" class="fas fa-user"></a>
     </div>
   </header>
@@ -85,6 +91,47 @@
   </section>
   <!-- product section ends -->
 
+  <!-- Wishlist Section -->
+<!-- WISHLIST SECTION -->
+<section class="wishlist" id="wishlist">
+
+    <h1 class="heading">
+        My <span>Wishlist</span> ♡
+    </h1>
+
+    <div class="box-container" id="wishlist-list">
+        <p class="empty-wishlist">
+            Your wishlist is empty ♡
+        </p>
+    </div>
+
+</section>
+
+<!-- CART POPUP -->
+<div class="cart-overlay" id="cart-overlay"></div>
+
+<div class="cart-popup" id="cart-popup">
+
+    <div class="cart-header">
+        <h2>My Shopping Cart 🛒</h2>
+        <button id="close-cart" class="close-cart">&times;</button>
+    </div>
+
+    <div class="cart-items" id="cart-items"></div>
+
+    <div class="cart-footer">
+        <div class="cart-total">
+            <span>Subtotal</span>
+            <strong id="cart-total">$0.00</strong>
+        </div>
+
+        <button class="checkout-btn" id="checkout-btn">
+            Continue Shopping
+        </button>
+    </div>
+
+</div>
+
   <!-- footer section starts -->
   <section class="footer">
     <div class="box-container">
@@ -116,35 +163,432 @@
 
   <!-- ✅ API Script (วางตรงนี้ก่อนปิด body) -->
   <script>
-    async function loadProducts() {
-      try {
+    
+
+// ===============================
+// STORAGE
+// ===============================
+
+let wishlist = JSON.parse(localStorage.getItem("wishlist")) || [];
+let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+function saveWishlist() {
+    localStorage.setItem("wishlist", JSON.stringify(wishlist));
+}
+
+function saveCart() {
+    localStorage.setItem("cart", JSON.stringify(cart));
+}
+
+// ===============================
+// LOAD PRODUCTS FROM API
+// ===============================
+
+async function loadProducts() {
+    try {
         const res = await fetch("https://fakestoreapi.com/products");
+        if (!res.ok) throw new Error("Cannot load products");
+
         const products = await res.json();
 
         const container = document.getElementById("product-list");
-        container.innerHTML = products.map(item => `
-          <div class="box">
-            <span class="discount">-${Math.floor(Math.random() * 30)}%</span>
-            <div class="image">
-              <img src="${item.image}" alt="${item.title}">
-              <div class="icons">
-                <a href="#" class="fas fa-heart"></a>
-                <a href="#" class="cart-btn">add to cart</a>
-                <a href="#" class="fas fa-share"></a>
-              </div>
-            </div>
-            <div class="content">
-              <h3>${item.title}</h3>
-              <div class="price">$${item.price}</div>
-            </div>
-          </div>
-        `).join("");
-      } catch (error) {
-        console.error("เกิดข้อผิดพลาดในการโหลดสินค้า:", error);
-      }
+
+        container.innerHTML = products.map(item => {
+            const isFavorite = wishlist.some(
+                product => product.id === item.id
+            );
+
+            return `
+                <div class="box">
+
+                    <span class="discount">
+                        -${Math.floor(Math.random() * 30)}%
+                    </span>
+
+                    <div class="image">
+
+                        <img src="${item.image}" alt="${item.title}">
+
+                        <div class="icons">
+
+                            <button
+                                class="wishlist-toggle ${isFavorite ? 'active' : ''}"
+                                data-id="${item.id}">
+                                <i class="fas fa-heart"></i>
+                            </button>
+
+                            <a href="#"
+                               class="cart-btn"
+                               data-id="${item.id}">
+                               Add To Cart
+                            </a>
+
+                            <a href="#" class="fas fa-share"></a>
+
+                        </div>
+                    </div>
+
+                    <div class="content">
+                        <h3>${item.title}</h3>
+                        <div class="price">$${Number(item.price).toFixed(2)}</div>
+                    </div>
+
+                </div>
+            `;
+        }).join("");
+
+        renderWishlist();
+        renderCart();
+
+    } catch (error) {
+        console.error("เกิดข้อผิดพลาด:", error);
+        document.getElementById("product-list").innerHTML =
+            "<p>Unable to load products. Please try again.</p>";
+    }
+}
+
+// ===============================
+// WISHLIST SYSTEM
+// ===============================
+
+function toggleWishlist(id, card) {
+
+    const index = wishlist.findIndex(
+        item => item.id === id
+    );
+
+    if (index !== -1) {
+        wishlist.splice(index, 1);
+
+    } else {
+        const title = card.querySelector(".content h3").textContent;
+        const price = Number(
+            card.querySelector(".price").textContent.replace("$", "")
+        );
+        const image = card.querySelector(".image img").src;
+
+        wishlist.push({
+            id,
+            title,
+            price,
+            image
+        });
     }
 
-    loadProducts();
+    saveWishlist();
+    renderWishlist();
+
+    document.querySelectorAll(".wishlist-toggle").forEach(button => {
+        if (Number(button.dataset.id) === id) {
+            button.classList.toggle(
+                "active",
+                wishlist.some(item => item.id === id)
+            );
+        }
+    });
+}
+
+function renderWishlist() {
+
+    const container = document.getElementById("wishlist-list");
+
+    if (!container) return;
+
+    if (wishlist.length === 0) {
+        container.innerHTML = `
+            <p class="empty-wishlist">
+                Your wishlist is empty ♡
+            </p>
+        `;
+        return;
+    }
+
+    container.innerHTML = wishlist.map(item => `
+        <div class="box">
+
+            <div class="image">
+                <img src="${item.image}" alt="${item.title}">
+            </div>
+
+            <div class="content">
+                <h3>${item.title}</h3>
+                <div class="price">$${Number(item.price).toFixed(2)}</div>
+
+                <button class="remove-wishlist" data-id="${item.id}">
+                    <i class="fas fa-heart"></i>
+                    Remove
+                </button>
+            </div>
+
+        </div>
+    `).join("");
+}
+
+// ===============================
+// ADD TO CART
+// ===============================
+
+function addToCart(id, card) {
+
+    const title = card.querySelector(".content h3").textContent;
+    const price = Number(
+        card.querySelector(".price").textContent.replace("$", "")
+    );
+    const image = card.querySelector(".image img").src;
+
+    const existingItem = cart.find(item => item.id === id);
+
+    if (existingItem) {
+        existingItem.quantity += 1;
+
+    } else {
+        cart.push({
+            id,
+            title,
+            price,
+            image,
+            quantity: 1
+        });
+    }
+
+    saveCart();
+    renderCart();
+
+    // เปิด Popup หลังเพิ่มสินค้า
+    openCart();
+}
+
+// ===============================
+// RENDER CART
+// ===============================
+
+function renderCart() {
+
+    const container = document.getElementById("cart-items");
+    const countElement = document.getElementById("cart-count");
+    const totalElement = document.getElementById("cart-total");
+
+    if (!container) return;
+
+    const totalQuantity = cart.reduce(
+        (sum, item) => sum + item.quantity, 0
+    );
+
+    const subtotal = cart.reduce(
+        (sum, item) => sum + item.price * item.quantity, 0
+    );
+
+    countElement.textContent = totalQuantity;
+
+    countElement.style.display =
+        totalQuantity > 0 ? "flex" : "none";
+
+    totalElement.textContent = `$${subtotal.toFixed(2)}`;
+
+    if (cart.length === 0) {
+
+        container.innerHTML = `
+            <div class="empty-cart">
+                <i class="fas fa-shopping-bag"></i>
+                <p>Your cart is empty ♡</p>
+                <span>Let's find something cute!</span>
+            </div>
+        `;
+
+        return;
+    }
+
+    container.innerHTML = cart.map(item => `
+        <div class="cart-item">
+
+            <img src="${item.image}" alt="${item.title}">
+
+            <div class="cart-item-info">
+
+                <h3>${item.title}</h3>
+
+                <p class="cart-item-price">
+                    $${Number(item.price).toFixed(2)}
+                </p>
+
+                <div class="quantity-control">
+
+                    <button data-action="decrease" data-id="${item.id}">
+                        −
+                    </button>
+
+                    <span>${item.quantity}</span>
+
+                    <button data-action="increase" data-id="${item.id}">
+                        +
+                    </button>
+
+                </div>
+
+            </div>
+
+            <button class="delete-cart"
+                    data-action="remove"
+                    data-id="${item.id}">
+                <i class="fas fa-trash"></i>
+            </button>
+
+        </div>
+    `).join("");
+}
+
+// ===============================
+// CART QUANTITY AND REMOVE
+// ===============================
+
+function updateCart(id, action) {
+
+    const item = cart.find(item => item.id === id);
+
+    if (!item) return;
+
+    if (action === "increase") {
+        item.quantity++;
+
+    } else if (action === "decrease") {
+        item.quantity--;
+
+        if (item.quantity <= 0) {
+            cart = cart.filter(item => item.id !== id);
+        }
+
+    } else if (action === "remove") {
+        cart = cart.filter(item => item.id !== id);
+    }
+
+    saveCart();
+    renderCart();
+}
+
+// ===============================
+// POPUP CONTROLS
+// ===============================
+
+
+const cartPopup = document.getElementById("cart-popup");
+const cartOverlay = document.getElementById("cart-overlay");
+const cartLink = document.getElementById("cart-link");
+const closeCartBtn = document.getElementById("close-cart");
+
+function openCart() {
+    if (!cartPopup || !cartOverlay) {
+        console.error("ไม่พบ Cart Popup หรือ Overlay");
+        return;
+    }
+
+    cartPopup.classList.add("active");
+    cartOverlay.classList.add("active");
+    document.body.classList.add("cart-open");
+}
+
+function closeCart() {
+    cartPopup.classList.remove("active");
+    cartOverlay.classList.remove("active");
+    document.body.classList.remove("cart-open");
+}
+
+// กดไอคอนรถเข็น
+if (cartLink) {
+    cartLink.addEventListener("click", function(e) {
+        e.preventDefault();
+        openCart();
+    });
+} else {
+    console.error("ไม่พบ cart-link");
+}
+
+// กดปิด
+if (closeCartBtn) {
+    closeCartBtn.addEventListener("click", closeCart);
+}
+
+// กดพื้นหลังเพื่อปิด
+if (cartOverlay) {
+    cartOverlay.addEventListener("click", closeCart);
+}
+
+// กด ESC เพื่อปิด
+document.addEventListener("keydown", function(e) {
+    if (e.key === "Escape") closeCart();
+});
+
+// ===============================
+// ALL CLICK EVENTS
+// ===============================
+
+document.addEventListener("click", e => {
+
+    // Add to cart
+    const addButton = e.target.closest(".cart-btn");
+
+    if (addButton) {
+        e.preventDefault();
+
+        const id = Number(addButton.dataset.id);
+        const card = addButton.closest(".box");
+
+        addToCart(id, card);
+        return;
+    }
+
+    // Wishlist
+    const heartButton = e.target.closest(".wishlist-toggle");
+
+    if (heartButton) {
+        e.preventDefault();
+
+        const id = Number(heartButton.dataset.id);
+        const card = heartButton.closest(".box");
+
+        toggleWishlist(id, card);
+        return;
+    }
+
+    // Remove wishlist
+    const removeWish = e.target.closest(".remove-wishlist");
+
+    if (removeWish) {
+        const id = Number(removeWish.dataset.id);
+
+        wishlist = wishlist.filter(item => item.id !== id);
+
+        saveWishlist();
+        renderWishlist();
+
+        document.querySelectorAll(".wishlist-toggle").forEach(button => {
+            if (Number(button.dataset.id) === id) {
+                button.classList.remove("active");
+            }
+        });
+
+        return;
+    }
+
+    // Cart quantity / remove
+    const cartButton = e.target.closest("[data-action]");
+
+    if (cartButton && cartButton.closest(".cart-items")) {
+
+        const id = Number(cartButton.dataset.id);
+        const action = cartButton.dataset.action;
+
+        updateCart(id, action);
+    }
+});
+
+// ===============================
+// INITIALIZE
+// ===============================
+
+renderCart();
+loadProducts();
+
+
   </script>
 
 </body>
